@@ -8,7 +8,7 @@ Commands below run from the repository root. Build prerequisites and full runtim
 
 The [CI workflow](https://github.com/Sinan-Karakaya/DQ8-Recompiled/actions/workflows/build.yml) runs automatically on pushes to `main` and pull requests, including drafts, and can also be started manually. It uses only project source and authored fixtures, without a game dump.
 
-Source checks cover distribution, Python tooling, oracle comparison, and VU code generation. For the public repository, builds run on Linux x86-64, Linux ARM64, and macOS ARM64. They compile the recompiler, runtime with FFmpeg, launcher stub, SDL GPU renderer and shaders, then run the runtime and graphics suites. The VU build uses all committed authored `.vublocks` fixtures and requires the compiled region, loop, and branch paths to execute during differential checks.
+Source checks cover distribution, Python tooling, oracle comparison, and VU code generation. For the public repository, builds run on Linux x86-64, Linux ARM64, and macOS ARM64. Independent runtime and graphics jobs compile the recompiler, runtime with FFmpeg, launcher stub, SDL GPU renderer and shaders, then run their respective suites. The VU build uses all committed authored `.vublocks` fixtures and requires the compiled region, loop, and branch paths to execute during differential checks.
 
 Linux graphics tests use Mesa's software Vulkan device; macOS uses Metal when available. Device-dependent skips appear in the logs and job summary. A skipped test does not validate rendering, and software Vulkan tests do not establish hardware-driver compatibility or playable field FPS. Full game builds, game-derived replays, and live visual checks remain local.
 
