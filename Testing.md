@@ -6,11 +6,13 @@ Commands below run from the repository root. Build prerequisites and full runtim
 
 ## Continuous integration
 
-The [CI workflow](https://github.com/Sinan-Karakaya/DQ8-Recompiled/actions/workflows/build.yml) runs one Linux x86-64 job for code changes on `main` and non-draft pull requests. It checks source distribution, tooling, oracle comparison, VU code generation, the launcher stub, and the authored CPU graphics tests. It uses no game data and does not establish SDL GPU or gameplay compatibility.
+The [CI workflow](https://github.com/Sinan-Karakaya/DQ8-Recompiled/actions/workflows/build.yml) runs automatically on pushes to `main` and pull requests, including drafts, and can also be started manually. It uses only project source and authored fixtures, without a game dump.
 
-To limit runner usage, documentation and issue-template-only changes skip CI, each job has a 10-minute timeout, and newer runs cancel superseded runs for the same branch or pull request. There are no scheduled runs, artifact uploads, or build caches. For an ARM64 check, use **CI → Run workflow → architecture: arm64**; this runs the same checks on one ARM64 Linux runner.
+Source checks cover distribution, Python tooling, oracle comparison, and VU code generation. For the public repository, builds run on Linux x86-64, Linux ARM64, and macOS ARM64. They compile the recompiler, runtime with FFmpeg, launcher stub, SDL GPU renderer and shaders, then run the runtime and graphics suites. The VU build uses all committed authored `.vublocks` fixtures and requires the compiled region, loop, and branch paths to execute during differential checks.
 
-These are standard GitHub-hosted runners. Their use is [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions); while the repository is private, runs count toward the owner's allowance. The timeout limits individual runs, not total monthly usage.
+Linux graphics tests use Mesa's software Vulkan device; macOS uses Metal when available. Device-dependent skips appear in the logs and job summary. A skipped test does not validate rendering, and software Vulkan tests do not establish hardware-driver compatibility or playable field FPS. Full game builds, game-derived replays, and live visual checks remain local.
+
+Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). While the repository is private, the full matrix is disabled and only the lightweight Linux launcher and CPU graphics checks run alongside tooling checks. Making it public triggers the expanded workflow automatically. Source checks have a 10-minute timeout, builds have a 30-minute timeout, and newer runs cancel superseded runs for the same branch or PR. There are no schedules, artifact uploads, or build caches; private runs still count toward the owner's monthly allowance.
 
 ## Source and tooling checks
 
