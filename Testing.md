@@ -12,7 +12,7 @@ Source checks cover distribution, Python tooling, oracle comparison, and VU code
 
 Linux graphics tests use Mesa's software Vulkan device; macOS uses Metal when available. Device-dependent skips appear in the logs and job summary. A skipped test does not validate rendering, and software Vulkan tests do not establish hardware-driver compatibility or playable field FPS. Full game builds, game-derived replays, and live visual checks remain local.
 
-Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). While the repository is private, the full matrix is disabled and only the lightweight Linux launcher and CPU graphics checks run alongside tooling checks. Making it public triggers the expanded workflow automatically. Source checks have a 10-minute timeout, builds have a 30-minute timeout, and newer runs cancel superseded runs for the same branch or PR. There are no schedules, artifact uploads, or build caches; private runs still count toward the owner's monthly allowance.
+Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). While the repository is private, the full matrix is disabled and only the lightweight Linux launcher and CPU graphics checks run alongside tooling checks. Making it public triggers the expanded workflow automatically. Source checks have a 10-minute timeout, runtime builds have a 45-minute timeout, graphics builds have a 30-minute timeout, and newer runs cancel superseded runs for the same branch or PR. There are no schedules, artifact uploads, or build caches; private runs still count toward the owner's monthly allowance.
 
 ## Source and tooling checks
 
