@@ -4,6 +4,14 @@ Use the smallest test that exercises a change, then validate its effects in the 
 
 Commands below run from the repository root. Build prerequisites and full runtime configuration are covered in [[Building]]. Captures and extracted game data are user-supplied local inputs.
 
+## Continuous integration
+
+The [CI workflow](https://github.com/Sinan-Karakaya/DQ8-Recompiled/actions/workflows/build.yml) runs one Linux x86-64 job for code changes on `main` and non-draft pull requests. It checks source distribution, tooling, oracle comparison, VU code generation, the launcher stub, and the authored CPU graphics tests. It uses no game data and does not establish SDL GPU or gameplay compatibility.
+
+To limit runner usage, documentation and issue-template-only changes skip CI, each job has a 10-minute timeout, and newer runs cancel superseded runs for the same branch or pull request. There are no scheduled runs, artifact uploads, or build caches. For an ARM64 check, use **CI → Run workflow → architecture: arm64**; this runs the same checks on one ARM64 Linux runner.
+
+These are standard GitHub-hosted runners. Their use is [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions); while the repository is private, runs count toward the owner's allowance. The timeout limits individual runs, not total monthly usage.
+
 ## Source and tooling checks
 
 ```sh
