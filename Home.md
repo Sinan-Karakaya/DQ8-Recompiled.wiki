@@ -5,8 +5,9 @@ Dragon Quest VIII. It translates the game's executable code locally using
 PS2Recomp and links it with a runtime for the PS2 services the game uses.
 
 The primary target is the NTSC-U release, `SLUS_212.07`. Field gameplay works in
-tested scenes, but performance, sound, and compatibility remain unfinished.
-There is no ready-to-play release.
+tested scenes, with sound and, given locally compiled VU programs, at the game's
+30 FPS on Apple Silicon. Compatibility beyond the tested scenes remains
+unfinished. There is no ready-to-play release.
 
 ## Using the project
 

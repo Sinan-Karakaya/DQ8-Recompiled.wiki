@@ -4,25 +4,26 @@ DQ8Recomp is an experimental static recompilation of the PlayStation 2 version o
 
 ## Current support — September 2026
 
-The active target is NTSC-U `SLUS_212.07`. The game reaches the title screen, loads into the opening sequence and field, and supports field movement and menu interaction with the SDL GPU renderer. These checks do not constitute a full playthrough or broad compatibility certification.
+The active target is NTSC-U `SLUS_212.07`. The game reaches the title screen, loads into the opening sequence and field, and supports field movement and menu interaction with the SDL GPU renderer. Music, sound effects, speech and movie audio play through the game's own IOP sound drivers. These checks do not constitute a full playthrough or broad compatibility certification.
 
-Recent measurements on an Apple M1 Pro with locally compiled VU coverage were approximately **15.5 completed renders/s in a demanding starting-field view** and **22 completed renders/s beside the stream**. The stream route was visually checked at **18–23 render FPS without visible glitches**. Scene workload and compiled VU coverage matter; these numbers are not a general hardware benchmark or a guarantee for a clean build.
+On an Apple M1 Pro, with VU1 programs compiled from local recordings, the opening field holds the game's own cap of **30 completed renders/s**: 29.97 on average over a minute of walking, with the slowest two-second window at 29.4. Menus run at 60. Before the whole-program VU compiler and the renderer changes that came with it, the same view ran at about 15. A clean build without recorded VU programs runs the interpreter and is much slower; see [[Vector Units|Vector-Units]]. Other hardware and later parts of the game have not been measured.
 
-**Sustained 30 FPS remains unmet.** VU execution is still a major measured CPU cost even after ahead-of-time regions and retained loops. A local optimization passing isolated tests does not become an accepted feature until its real replay and gameplay checks are complete.
+A local optimization passing isolated tests does not become an accepted feature until its real replay and gameplay checks are complete.
 
 ## Working foundations
 
 - Native compiled EE game code and revision-specific overlay dispatch.
 - SDL3 GPU rendering with resolution scaling, an ordered GS worker and immutable presentation snapshots.
-- Ahead-of-time VU regions and selected retained loops, with interpreter fallback and differential replay verification.
+- Ahead-of-time VU regions and selected retained loops, and whole VU1 programs compiled from local recordings, all with interpreter fallback and differential replay verification.
+- The game's own IOP sound modules running on an emulated IOP and SPU2, in step with the host audio device.
 - Guest scheduling and presentation boundaries kept separate so performance work does not accelerate game logic.
 
 The last checked route showed no visible glitches, but known renderer limitations remain and wider game coverage is unfinished. See [[Graphics]] and [[Testing]].
 
 ## Priorities and unfinished work
 
-1. Reach sustained playable field performance while preserving graphics and guest timing.
-2. Implement and validate game audio: Standard Kit command handling, banks/sequences, synthesis and streaming still need work. Opening a host audio device does not mean game sound works.
+1. Keep 30 FPS beyond the opening route and on hardware other than Apple Silicon, while preserving graphics and guest timing.
+2. Listen more widely: sound has been checked through the opening, its movies, the field and the menus, not through battles, towns or later movies.
 3. Broaden gameplay, rendering, save and platform coverage beyond the current test routes.
 4. Develop stable extension interfaces and presentation options after the underlying execution is dependable.
 

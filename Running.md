@@ -13,6 +13,10 @@ disc, not just the executable. Run `dq8 --help` for launch options. Use
 `--gs=sw` for the software reference renderer and `--scale=N` to change SDL GPU
 internal resolution. Higher resolution does not change game logic timing.
 
+Sound comes from the game's own IOP drivers, loaded from the disc, and plays on
+the default audio device. `--mute` silences it without stopping the drivers: the
+game waits on them, so they keep running either way.
+
 The macOS app wrapper logs to its build directory's `logs/dq8.log`. A direct
 launch prints diagnostics to the terminal. Run only one instance against a save
 directory at a time, and back up your existing memory-card data before testing.
@@ -52,9 +56,15 @@ Input is cleared when the window loses focus. Rumble is not implemented.
 - **SDL GPU is unavailable:** check that SDL3 was found at configure time and
   that the graphics driver supports an SDL GPU backend.
 - **Movies are skipped:** check the FFmpeg detection message when configuring.
-- **Gameplay is slow:** performance is still a development priority. VU coverage
-  and the scene matter; lowering resolution cannot solve a VU CPU bottleneck.
-- **Sound is missing:** game-specific sound support is incomplete.
+- **Gameplay is slow:** a build without compiled VU1 programs runs the VU
+  interpreter, which cannot keep up in the field. Record and compile them as
+  described in [[Vector Units|Vector-Units]]. Lowering resolution cannot solve a
+  VU CPU bottleneck.
+- **No sound:** check the log for `[iop]` lines about the sound modules, and
+  that `--mute` is not set. Game code generated before sound support has to be
+  generated again, since the stub list changed.
+- **Speech cuts in and out:** the game feeds streamed speech a little every
+  frame, so it breaks up whenever the game runs below its frame rate.
 
 For an optional frame-rate title, set `DQ8_GFX_SHOW_FPS=1` before launching.
 Completed game renders and presentations are separate counters. Repeated

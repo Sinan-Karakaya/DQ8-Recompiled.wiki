@@ -126,11 +126,16 @@ time when using another directory layout, and reconfigure after moving files.
 
 ## VU compilation and iteration
 
-A clean build has the VU interpreter fallback. Optimized development builds use
-locally collected microcode inputs for VU static compilation; those inputs are
-not distributed. Follow [[Vector Units|Vector-Units]] to collect and configure
-them. Do not expect a clean interpreter-only build to reproduce performance
-figures measured with compiled VU coverage.
+A clean build has the VU interpreter fallback. Optimized builds use locally
+recorded microcode for VU static compilation, most usefully whole VU1 programs
+(`PS2_VU_PROGRAM_PROFILE` while playing, then `PS2X_VU_PROGRAM_PROFILES` at
+configure time); those recordings are game code and are not distributed.
+Follow [[Vector Units|Vector-Units]] to collect and configure them. Do not
+expect a clean interpreter-only build to reproduce performance figures measured
+with compiled VU coverage.
+
+Pulling the change that added sound also changed the stub list in
+`config/SLUS_212.07/dq8.toml`, so generate the game code again before building.
 
 Renderer work can use the standalone harness without rebuilding the game.
 Changes to broadly included PS2 runtime headers may rebuild most generated

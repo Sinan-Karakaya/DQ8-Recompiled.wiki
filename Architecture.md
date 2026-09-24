@@ -40,7 +40,9 @@ PS2-generic fixes belong in the PS2Recomp submodule. DQ8-specific behavior and L
 
 DQ8 loads several code overlays into a shared guest address range. Each overlay is translated into its own namespace. The overlay manager selects the resident overlay's dispatch table when guest execution enters that range. The same guest address can therefore identify different functions at different times. Use the selected version's configuration rather than copying addresses between releases.
 
-The runtime implements guest memory and console services, including scheduling, interrupts and selected SDK/RPC interfaces. These interfaces are incomplete in places; audio is a prominent example. Native EE execution does not imply that every service the game calls is implemented.
+The runtime implements guest memory and console services, including scheduling, interrupts and selected SDK/RPC interfaces. These interfaces are incomplete in places. Native EE execution does not imply that every service the game calls is implemented.
+
+Sound is the exception to reimplementing services. The game's own IOP sound modules (LIBSD, SDRDRV, the Standard Kit modules and PCMPLAY) run unmodified on a small emulated IOP with an R3000A interpreter, a high-level kernel and both SPU2 cores. The game reaches them over SIF RPC and DMA as on a console, and IOP time advances with the samples the host audio device takes. The PS2Recomp `ps2xIOP` readme describes it in detail.
 
 ## Graphics concurrency
 

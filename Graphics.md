@@ -25,6 +25,10 @@ Every observation must see preceding draws. Flush queued batches before a transf
 
 Compatible targets can transfer page ownership or copy feedback directly on the GPU. Unsupported, partial or ambiguous cases retain the resolve path. Never replace a required resolve with stale CPU VRAM merely to remove a readback.
 
+A draw that samples its own colour target reads a snapshot, copied inside the same command buffer just before the batch that needs it. Snapshot textures cycle, so earlier batches keep the copy they sampled, and a draw whose sampled texels miss everything drawn since the last snapshot shares it; the strips of a blur or channel-shuffle pass mostly do. A draw sampling another live target needs no flush when that target owes nothing to local memory, because the draws into it are already ahead in the same submission.
+
+8-bit indexed textures whose pages one native CT32 target holds are built on the GPU from that target, with the palette from local memory, instead of reading the target back. Other indexed textures over GPU-owned pages still resolve first.
+
 The ordered GS worker owns queued backend operations. Presentation tickets lease immutable snapshots, including their dimensions and GPU fences. Target reuse, reset or later draws must not alter a retained ticket. Window display and guest-frame production remain separate; the tickets do not add interpolation or a configurable presentation clock.
 
 ## Accuracy limits
@@ -43,6 +47,6 @@ Known incomplete areas include alpha-test failure modes other than KEEP, depth/l
 4. Add a small authored raster/transfer regression for the operation at fault.
 5. Recheck the live field route after the isolated fix.
 
-Useful optional diagnostics include `DQ8_GFX_TRACE_TARGETS`, `DQ8_GFX_TRACE_BATCHES` and `DQ8_GFX_DUMP_TEXTURES`. `DQ8_GFX_DISABLE_FRAMEBUFFER_FETCH=1` selects the older Apple Silicon blend path for comparison; it is not visually equivalent for every GS operation. `DQ8_GFX_NATIVE_CAPTURE` captures an actual immutable GPU presentation when its trigger file is requested. Keep captures and tracing outside steady-state FPS measurements.
+Useful optional diagnostics include `DQ8_GFX_TRACE_TARGETS`, `DQ8_GFX_TRACE_BATCHES` and `DQ8_GFX_DUMP_TEXTURES`. `DQ8_GFX_DISABLE_FRAMEBUFFER_FETCH=1` selects the older Apple Silicon blend path for comparison; it is not visually equivalent for every GS operation. `DQ8_GFX_NATIVE_CAPTURE` captures an actual immutable GPU presentation when its trigger file is requested. `DQ8_GFX_CHECK_GPU_TEXTURES=1` also builds every GPU-built 8-bit texture the old way and prints how many texels differ; it stalls on each one. Keep captures, checks and tracing outside steady-state FPS measurements.
 
 See [[Testing]] for the standalone graphics build. [[Project Status]] records the current gameplay limits.
