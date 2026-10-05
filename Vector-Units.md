@@ -93,6 +93,26 @@ list may name several directories. The build turns them into
 `PS2X_VU_PROGRAM_SHARDS` compilation units (8 by default), which for DQ8's
 opening and field take under ten seconds to compile.
 
+Recordings cannot be shipped, but where their code sits in the ELF can.
+`config/SLUS_212.07/vu1-programs.txt` lists, for each recorded image, the runs
+of pairs its routines read, as offsets into `SLUS_212.07` with one checksum per
+image. `setup.py recompile` rebuilds the images from the player's ELF with
+`vu_program_manifest.py expand`, and the build compiles them like a recording.
+To extend the list, record the new scenes and make it again from the current
+list's expansion plus the new recordings. The expansion stands in for the
+recordings it came from, so nothing already covered is lost:
+
+```sh
+python3 thirdparty/PS2Recomp/tools/vu_program_manifest.py make --uploads \
+  --output config/SLUS_212.07/vu1-programs.txt \
+  --game ../Extracted_Usa/SLUS_212.07 \
+  build/generated/SLUS_212.07-vu1 build/vu-programs/town
+```
+
+`--uploads` also describes the microcode the ELF uploads with VIF `MPG` that no
+recording reached, as if it had been loaded in place of a recorded program at
+the same address and entered at the same points.
+
 ## Working on the implementation
 
 The principal files are under `thirdparty/PS2Recomp/ps2xRuntime/src/lib/vu/`:

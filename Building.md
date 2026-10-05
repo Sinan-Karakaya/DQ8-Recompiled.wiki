@@ -97,8 +97,11 @@ python3 setup.py recompile --version SLUS_212.07 \
 ```
 
 This generates the resident executable, six MWo3 overlays, and the overlay
-dispatch table under `build/`. The configurations and function maps in `config/`
-are the inputs; do not maintain fixes only in generated C++.
+dispatch table under `build/`. It also rebuilds the VU1 microprograms listed in
+`config/SLUS_212.07/vu1-programs.txt` from your ELF, into
+`build/generated/SLUS_212.07-vu1`, for the runtime to compile. The configurations
+and function maps in `config/` are the inputs; do not maintain fixes only in
+generated C++.
 
 ## Compile and run
 
@@ -126,16 +129,26 @@ time when using another directory layout, and reconfigure after moving files.
 
 ## VU compilation and iteration
 
-A clean build has the VU interpreter fallback. Optimized builds use locally
-recorded microcode for VU static compilation, most usefully whole VU1 programs
+Configuring the game after `setup.py recompile` compiles the VU1 programs it
+rebuilt, so VU1 runs compiled from the first boot, with nothing to record. If
+`build/generated/SLUS_212.07-vu1` is missing, configure says so and VU1 runs in
+the interpreter; run `setup.py recompile`, then configure again.
+
+The list covers the programs seen in play so far, from the boot to Farebury,
+and the other microcode the ELF uploads at the same addresses. A scene that
+uses something else runs those programs in the interpreter. Recording it
 (`PS2_VU_PROGRAM_PROFILE` while playing, then `PS2X_VU_PROGRAM_PROFILES` at
-configure time); those recordings are game code and are not distributed.
-Follow [[Vector Units|Vector-Units]] to collect and configure them. Do not
-expect a clean interpreter-only build to reproduce performance figures measured
-with compiled VU coverage.
+configure time) covers it locally, and the recording can extend the list in
+`config/`; see [[Vector Units|Vector-Units]]. Recordings themselves are game code
+and are not distributed. Block-level VU compilation still works from local
+recordings only, so do not expect a build without them to reproduce every
+performance figure.
 
 Pulling the change that added sound also changed the stub list in
 `config/SLUS_212.07/dq8.toml`, so generate the game code again before building.
+The same goes for the changes that fixed the characters' bodies and that
+brought the VU1 program list: rebuild `ps2_recomp` and run `setup.py recompile`
+again.
 
 Renderer work can use the standalone harness without rebuilding the game.
 Changes to broadly included PS2 runtime headers may rebuild most generated
