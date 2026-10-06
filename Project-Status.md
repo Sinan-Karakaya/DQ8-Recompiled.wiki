@@ -2,11 +2,13 @@
 
 DQ8Recomp is an experimental static recompilation of the PlayStation 2 version of Dragon Quest VIII. It is not yet a finished, consistently playable port.
 
-## Current support — September 2026
+## Current support — October 2026
 
 The active target is NTSC-U `SLUS_212.07`. The game reaches the title screen, loads into the opening sequence and field, and supports field movement and menu interaction with the SDL GPU renderer. Music, sound effects, speech and movie audio play through the game's own IOP sound drivers. These checks do not constitute a full playthrough or broad compatibility certification.
 
-On an Apple M1 Pro, with VU1 programs compiled from local recordings, the opening field holds the game's own cap of **30 completed renders/s**: 29.97 on average over a minute of walking, with the slowest two-second window at 29.4. Menus run at 60. Before the whole-program VU compiler and the renderer changes that came with it, the same view ran at about 15. A clean build without recorded VU programs runs the interpreter and is much slower; see [[Vector Units|Vector-Units]]. Other hardware and later parts of the game have not been measured.
+On an Apple M1 Pro, with VU1 programs compiled ahead of time, the opening field holds the game's own cap of **30 completed renders/s**: 29.97 on average over a minute of walking, with the slowest two-second window at 29.4. Menus run at 60. Walking around Farebury's church also holds 30 once the area has loaded, with the slowest window at 27.3. Before the whole-program VU compiler and the renderer changes that came with it, the opening field ran at about 15.
+
+`setup.py recompile` rebuilds those VU1 programs from the player's own ELF. A clean build therefore runs these routes at full speed with no recording session; the church figure above comes from such a build. Microcode outside the list falls back to the interpreter; see [[Vector Units|Vector-Units]]. Other hardware and later parts of the game have not been measured.
 
 A local optimization passing isolated tests does not become an accepted feature until its real replay and gameplay checks are complete.
 
@@ -14,7 +16,7 @@ A local optimization passing isolated tests does not become an accepted feature 
 
 - Native compiled EE game code and revision-specific overlay dispatch.
 - SDL3 GPU rendering with resolution scaling, an ordered GS worker and immutable presentation snapshots.
-- Ahead-of-time VU regions and selected retained loops, and whole VU1 programs compiled from local recordings, all with interpreter fallback and differential replay verification.
+- Ahead-of-time VU regions and selected retained loops, and whole VU1 programs compiled from the player's ELF or from local recordings, all with interpreter fallback and differential replay verification.
 - The game's own IOP sound modules running on an emulated IOP and SPU2, in step with the host audio device.
 - Guest scheduling and presentation boundaries kept separate so performance work does not accelerate game logic.
 
