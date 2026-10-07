@@ -17,7 +17,9 @@ A successful CI stub build does not establish game compatibility.
   `libavcodec`, `libavformat`, `libavutil`, `libswresample`, and `libswscale`.
 - On Linux, raylib's X11/OpenGL and audio development dependencies.
 - On macOS, Xcode command-line tools and LLVM's `llvm-ar` for the large generated
-  archive. CMake searches the usual Homebrew LLVM locations.
+  archive. CMake searches the usual Homebrew LLVM locations, so leave Homebrew's
+  LLVM out of `PATH`: configure takes the first `clang++` it finds, and LLVM 23's
+  libc++ cannot build the tree yet (missing standard includes).
 - Optional: ccache, which CMake detects automatically.
 
 CMake fetches several pinned dependencies, so the first configure needs network
@@ -118,9 +120,12 @@ Check that configure reports the SDL3 GPU backend as enabled. SDL3 absence is
 not fatal: the project can build without the hardware renderer. FFmpeg absence
 also permits a build, but movies will be skipped.
 
-The generated corpus contains thousands of translation units. The first build
-can take tens of minutes and substantial RAM/disk space. Start with two parallel
-jobs and increase only if the machine has headroom. Keep the generated-code
+The generated corpus has about 14,000 translation units, and the first build
+takes about an hour even on a fast machine. Fifteen translated functions of 2.5
+to 11 MB of C++ take most of the compile time, from a minute to an hour each,
+while the other files take about a second; the largest alone sets the floor,
+whatever the core count. Clang peaks at about 1.5 GB on the largest, so allow
+one job per 2 GB of RAM, up to the number of cores. Keep the generated-code
 aliasing and wrapping flags; they preserve guest semantics.
 
 On macOS, the full build also creates `build/game/DQ8Recomp.app`. Its launcher
