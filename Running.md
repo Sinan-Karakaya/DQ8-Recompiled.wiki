@@ -1,7 +1,9 @@
 # Running
 
-Build from your own NTSC-U disc dump as described in [[Building]]. From the
-repository root:
+Build from your own NTSC-U disc dump as described in [[Building]], or let the
+launcher build it and start it with Play. A game the launcher started logs to
+`dq8.log` in its game files folder, and keeps its memory cards in
+`Extracted_Usa/mc0` there. To start a build by hand, from the repository root:
 
 ```sh
 ./build/game/src/runtime/dq8 ../Extracted_Usa/SLUS_212.07 \

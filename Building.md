@@ -8,6 +8,26 @@ The most recent gameplay validation is on Apple Silicon macOS. Linux build
 support exists; Windows and cross-platform gameplay parity need validation.
 A successful CI stub build does not establish game compatibility.
 
+## The launcher
+
+To play rather than develop, the launcher in `tools/launcher` does all of this
+page by itself. Drop your disc image on its window: it checks the image against
+the known-good dump, extracts it, builds the recompiler, translates and compiles
+the game, and starts it. Its download on the
+[Releases](https://github.com/Sinan-Karakaya/DQ8-Recompiled/releases) page
+carries every tool the build needs except a C++ compiler, which the launcher
+installs through your system. From a checkout, it builds that checkout with the
+tools described below:
+
+```sh
+cmake -S tools/launcher -B build/launcher -G Ninja
+cmake --build build/launcher
+```
+
+Then open `build/launcher/DQ8Recomp Launcher.app` on macOS, or run
+`build/launcher/dq8-launcher` on Linux and Windows. `dq8-launcher --build --disc
+<image.iso>` runs the same build without the window.
+
 ## Dependencies
 
 - Git, CMake 3.24 or newer, Ninja, and Python 3.10 or newer.
@@ -16,10 +36,11 @@ A successful CI stub build does not establish game compatibility.
 - `pkg-config` and FFmpeg development libraries for movie decoding:
   `libavcodec`, `libavformat`, `libavutil`, `libswresample`, and `libswscale`.
 - On Linux, raylib's X11/OpenGL and audio development dependencies.
-- On macOS, Xcode command-line tools and LLVM's `llvm-ar` for the large generated
-  archive. CMake searches the usual Homebrew LLVM locations, so leave Homebrew's
-  LLVM out of `PATH`: configure takes the first `clang++` it finds, and LLVM 23's
-  libc++ cannot build the tree yet (missing standard includes).
+- On macOS, Xcode command-line tools. LLVM's `llvm-ar` is optional: CMake looks
+  for it in the usual Homebrew LLVM locations and archives the generated corpus
+  in one piece with it, or in parts of 1,500 files with Apple's `ar`. Leave
+  Homebrew's LLVM out of `PATH`: configure takes the first `clang++` it finds, and
+  LLVM 23's libc++ cannot build the tree yet (missing standard includes).
 - Optional: ccache, which CMake detects automatically.
 
 CMake fetches several pinned dependencies, so the first configure needs network
