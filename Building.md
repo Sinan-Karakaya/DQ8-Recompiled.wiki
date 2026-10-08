@@ -120,13 +120,13 @@ Check that configure reports the SDL3 GPU backend as enabled. SDL3 absence is
 not fatal: the project can build without the hardware renderer. FFmpeg absence
 also permits a build, but movies will be skipped.
 
-The generated corpus has about 14,000 translation units, and the first build
-takes about an hour even on a fast machine. Fifteen translated functions of 2.5
-to 11 MB of C++ take most of the compile time, from a minute to an hour each,
-while the other files take about a second; the largest alone sets the floor,
-whatever the core count. Clang peaks at about 1.5 GB on the largest, so allow
-one job per 2 GB of RAM, up to the number of cores. Keep the generated-code
-aliasing and wrapping flags; they preserve guest semantics.
+The generated corpus has about 14,000 translation units: about an hour of
+compiling in all, so about 7 minutes at 10 jobs on an M1 Pro. No translated
+function is over 0.8 MB of C++, and most compile in a fraction of a second; the
+slowest steps are the VU1 program shards and SPIRV-Cross, at 15 to 18 s each.
+Clang peaks at 0.5 GB on the heaviest file, so one job per GB of RAM, up to the
+number of cores, is safe. Keep the generated-code aliasing and wrapping flags;
+they preserve guest semantics.
 
 On macOS, the full build also creates `build/game/DQ8Recomp.app`. Its launcher
 uses `DQ8_MACOS_ELF` and `DQ8_MACOS_ISO` CMake paths. Override them at configure
